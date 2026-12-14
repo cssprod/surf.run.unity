@@ -1,0 +1,59 @@
+# Unity generated
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/Assets/Plugins/Editor/JetBrains*
+/Assets/AddressableAssetsData/*/*.bin*
+/Assets/StreamingAssets/aa*
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+mono_crash.*
+
+# IDE-generated solution/project files (root only; Tests/DotNet/*.csproj is tracked)
+/*.csproj
+/*.sln
+/*.slnx
+/*.suo
+/*.user
+/*.userprefs
+/*.unityproj
+/*.booproj
+/*.pidb
+.vs/
+.vscode/
+.idea/
+.consulo/
+*.tmp
+
+# Headless .NET test project output
+Tests/DotNet/**/bin/
+Tests/DotNet/**/obj/
+Tests/DotNet/**/TestResults/
+
+# Android build outputs and signing
+*.apk
+*.aab
+*.unitypackage
+*.app
+*.keystore
+*.jks
+/Assets/Plugins/Android/keystore*
+
+# Crashlytics / Firebase build files
+crashlytics-build.properties
+/Assets/StreamingAssets/crashlytics-build.properties
+/Assets/Plugins/Android/Firebase/
+google-services-desktop.json
+
+# Misc
+.netlify
+.DS_Store
+Thumbs.db

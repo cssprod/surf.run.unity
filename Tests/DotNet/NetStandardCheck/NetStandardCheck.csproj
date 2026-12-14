@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Compile-only check: SurfRun.Sim and SurfRun.Data must build against
+    .NET Standard 2.1 with C# 9 (Unity 6's API compatibility level and
+    compiler), so no newer BCL API or language feature slips in.
+    Sim is built on its own first (it must not need Newtonsoft).
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AssemblyName>SurfRun.NetStandardCheck</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SimOnlyCheck/SimOnlyCheck.csproj" ReferenceOutputAssembly="true" />
+    <Compile Include="../../../Assets/SurfRun/Data/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>

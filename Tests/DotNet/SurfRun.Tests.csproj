@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Headless parity tests for the C# sim port; runs without Unity:
+      dotnet test Tests/DotNet
+    Compiles the Unity sources directly (SurfRun.Sim, SurfRun.Data and the
+    shared replay parity check). LangVersion 9 matches Unity 6's compiler.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>SurfRun.Tests</RootNamespace>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../Assets/SurfRun/Sim/**/*.cs" />
+    <Compile Include="../../Assets/SurfRun/Data/**/*.cs" />
+    <Compile Include="*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <!-- Also build the same sources against netstandard2.1 (Unity's API surface). -->
+  <ItemGroup>
+    <ProjectReference Include="NetStandardCheck/NetStandardCheck.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

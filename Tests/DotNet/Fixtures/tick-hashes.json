@@ -1,0 +1,126 @@
+{
+ "sunset-cove-clear.json": {
+  "ticks": 5508,
+  "sha256": "e41e5a88fca45819b3daae19cb7e15ad9f836c037e6d73a89a7c5e1db344436e"
+ },
+ "sunset-cove-idle.json": {
+  "ticks": 1336,
+  "sha256": "f272ed5f92cb900a04b230666e8b0db8b6123f283a3172a7cacb9ea06de92f32"
+ },
+ "sunset-cove-tricks.json": {
+  "ticks": 5737,
+  "sha256": "fe7cda989e9483df476cb0b391d02dc40b3d2fad4cae737b026ecb85d92ee64c"
+ },
+ "coral-shallows-clear.json": {
+  "ticks": 4717,
+  "sha256": "ca569aec4374f3ae51ad3478396cc035324a0dd66a98e0bee28b6fc542692d46"
+ },
+ "coral-shallows-idle.json": {
+  "ticks": 282,
+  "sha256": "4e0e121ef6f8a712c87fda0aba01122531474de8d7b67ccd9e391d524dc31171"
+ },
+ "coral-shallows-tricks.json": {
+  "ticks": 5038,
+  "sha256": "23837257b1546708c50b9fc7b424572480cf12be1d54cbe678699073c37fd54c"
+ },
+ "bioluminescent-night-clear.json": {
+  "ticks": 4027,
+  "sha256": "ffeda9622904080c6661fd7473c1819c5072de6fc7f522e430b05daef82ab43f"
+ },
+ "bioluminescent-night-tricks.json": {
+  "ticks": 4147,
+  "sha256": "7d3250e3fb07dcc6e768c1bee5b7245a6d39f5c85c7a63d1001c9e1972d0f6c2"
+ },
+ "hurricane-alley-clear.json": {
+  "ticks": 4671,
+  "sha256": "e7376d596b485a800b81962274aac7aa0df7ac39a05a4012babce1faefc4d009"
+ },
+ "hurricane-alley-idle.json": {
+  "ticks": 648,
+  "sha256": "81e4f6b3af58ff24727be03867e3631eb593f0397aeb59e3bcd19180159fe941"
+ },
+ "hurricane-alley-tricks.json": {
+  "ticks": 5007,
+  "sha256": "72942683cb0cf5fdeafcd22c6b0cc985c1406599b69419d6bdc1f475ce41bf94"
+ },
+ "arctic-fjord-clear.json": {
+  "ticks": 4754,
+  "sha256": "ef6a7238f251f6f145089b343a9baa29d9a70f797ea40dfc38ad93ad5cf7bcee"
+ },
+ "arctic-fjord-tricks.json": {
+  "ticks": 5004,
+  "sha256": "c92289d03fe49af4d8978be8b809e9484a8a8ace9b67359eceb16d74929f2901"
+ },
+ "lava-tubes-clear.json": {
+  "ticks": 3656,
+  "sha256": "b2d6b2ad0707a90b31313bdb1310a9079931794b564d5592fb88cfb1d85c4f36"
+ },
+ "lava-tubes-tricks.json": {
+  "ticks": 1222,
+  "sha256": "797b38442ac700a57344d788414f6eaef4dc5b5e5d3f6705aac94082e67f0b27"
+ },
+ "board-longboard.json": {
+  "ticks": 4899,
+  "sha256": "e163970d6c679bddab7f220c7171c2d35e576cd00b007e53f06a436bd5cbc459"
+ },
+ "board-shortboard.json": {
+  "ticks": 4739,
+  "sha256": "dc2b0312cab6e39f896eca199f72c02b17b102c322b7a2020743aeec3d267e3b"
+ },
+ "board-fish.json": {
+  "ticks": 4797,
+  "sha256": "d64f2124048d85cf43a91afc90e29f98457b6e62aa05a8ecc86e89ca6733a7f8"
+ },
+ "tricks-locked.json": {
+  "ticks": 4848,
+  "sha256": "607610f40618c3780a47fd0491b541ee8fee62e674516e9cdd161fc7e884c43f"
+ },
+ "stall-to-foam.json": {
+  "ticks": 330,
+  "sha256": "834adc9b2c0064a164bbf4a4124d8fc4cb03c8bf548b86528a7efe404e19b970"
+ },
+ "bad-landing.json": {
+  "ticks": 483,
+  "sha256": "bcfc8ee5b1ecae63f818f100621900c6360b51b5a96277c6768643018ac7afe7"
+ },
+ "tricks-level2.json": {
+  "ticks": 4848,
+  "sha256": "a1656bb9226708d87896b80fa2a5b78a52d87c49cc07971bbaaace1c4b9abba3"
+ },
+ "revive-rock.json": {
+  "ticks": 5615,
+  "sha256": "e6913739469013a548ec186d5534c3ffcf3048f276cc56c28c2c07e718eea5f6"
+ },
+ "kelp-then-magnet.json": {
+  "ticks": 5587,
+  "sha256": "1949a43fd17ad03cf5a4f2d942af7a7b9ced3d0864a471a0afe1357bfba02d3c"
+ },
+ "arctic-fjord-hold60.json": {
+  "ticks": 2454,
+  "sha256": "f66133350aea7c932b3d83044913aa1bca01d1f645610095ae3def3686776ae7"
+ },
+ "hurricane-alley-hold60.json": {
+  "ticks": 2382,
+  "sha256": "9358b10862d0a2206ac948a1a9fbb34ecd555ac151c2d1b38df9c538d86fe6d6"
+ },
+ "hurricane-alley-hold100.json": {
+  "ticks": 4285,
+  "sha256": "e6a204e69b16976de7a71dd7feec728b8c505fb688d84fbe3908ff3b47598572"
+ },
+ "endless-seed1-clear.json": {
+  "ticks": 12000,
+  "sha256": "2b12c4fd88785dac27068a8cb49e9493d371b1414dbd6feb007651d8431d6fd7"
+ },
+ "endless-seed2-clear.json": {
+  "ticks": 12000,
+  "sha256": "13eb3e7fa55b08d45b0e1c8b384f7b84b497c74f458f690f59d1007601d64b8d"
+ },
+ "endless-seed4-tricks.json": {
+  "ticks": 1294,
+  "sha256": "02baeb01eae5c5d2bcc10cb47133338af58706826917a96541fcd609291b11ab"
+ },
+ "endless-seed5-tricks.json": {
+  "ticks": 12000,
+  "sha256": "c2cf9751a8adfb7355240522e7854f31c17238ebec03a67ac0af2637a1b8b9c4"
+ }
+}
