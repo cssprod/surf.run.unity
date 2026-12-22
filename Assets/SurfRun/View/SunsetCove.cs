@@ -11,6 +11,10 @@ namespace SurfRun.View
     public sealed class SunsetCove : MonoBehaviour
     {
         CampaignRide ride;
+        readonly CampaignRoute route = new CampaignRoute();
+        int? flipping;
+        Rect flip;
+        int flipDirection;
         CoveVisuals visuals;
         Tuning tuning;
         RideFeedback feedback;
@@ -40,11 +44,21 @@ namespace SurfRun.View
             sound.Step(feedback,state.tick,Ended);
         }
 
+        CampaignRide LoadBreak()
+        {
+            var stage = route.Current;
+            var data = Resources.Load<TextAsset>("Cove/" + stage.Id);
+            if (data == null) throw new System.InvalidOperationException("Missing course " + stage.Id);
+            var result = new CampaignRide(data.text,tuning,stage.Par);
+            visuals.SetBreak(stage,route.Index);
+            return result;
+        }
+
         void Start()
         {
             tuning = Loadout.Stock(new Tuning(), new Board { id = "longboard", turn = .9, land = 1.3, pop = 1 });
-            ride = new CampaignRide(Resources.Load<TextAsset>("Cove/sunset-cove").text, tuning, 7700);
             visuals = new CoveVisuals(transform);
+            ride = LoadBreak();
             sound = new CoveAudio(gameObject);
             feedback = new RideFeedback();
             ride.Clock.Stepped += OnStep;
@@ -59,6 +73,7 @@ namespace SurfRun.View
             float top = Screen.height-safe.yMax, bottom = Screen.height-safe.yMin;
             jump = new Rect(safe.xMax-90*scale,bottom-66*scale,80*scale,54*scale);
             stall = new Rect(safe.xMin+10*scale,jump.y,jump.width,jump.height);
+            flip = new Rect(safe.center.x-52*scale,jump.y,104*scale,jump.height);
             pause = new Rect(safe.xMax-66*scale,top+4*scale,62*scale,44*scale);
             action = new Rect(safe.center.x-94*scale, Screen.height-safe.center.y+12*scale,188*scale,52*scale);
             mute = new Rect(action.center.x-153*scale,action.yMax+7*scale,100*scale,46*scale);
@@ -71,7 +86,7 @@ namespace SurfRun.View
             if (ride == null || Menu) return;
             ride.Pause(true);
             sound.Stop();
-            jumping = stalling = null;
+            jumping = stalling = flipping = null;
         }
 
         void OnApplicationPause(bool value) { if (value) Pause(); }
@@ -82,14 +97,19 @@ namespace SurfRun.View
             if (Ended)
             {
                 ride.Clock.Stepped -= OnStep;
-                ride.Restart();
+                if (ride.Run.State.mode == "done")
+                {
+                    route.Resolve("done");
+                    ride = LoadBreak();
+                }
+                else ride.Restart();
                 ride.Clock.Stepped += OnStep;
                 feedback = new RideFeedback();
                 visuals.Reset();
                 sound.Stop();
             }
             ready = false;
-            jumping = stalling = null;
+            jumping = stalling = flipping = null;
             ride.Pause(false);
         }
 
@@ -99,6 +119,7 @@ namespace SurfRun.View
             var controls = ride.Controls;
             if (up)
             {
+                if (flipping == id) flipping = null;
                 if (jumping == id) jumping = null;
                 if (stalling == id) stalling = null;
                 controls.End(id);
@@ -119,6 +140,11 @@ namespace SurfRun.View
                 if (pause.Contains(gui)) { Pause(); return; }
                 if (jump.Contains(gui)) jumping = id;
                 else if (stall.Contains(gui)) stalling = id;
+                else if (ride.Run.State.mode == "air" && flip.Contains(gui))
+                {
+                    flipping = id;
+                    flipDirection = gui.x < flip.center.x ? -1 : 1;
+                }
                 else controls.Begin(id,screen.x,false);
             }
             else controls.Move(id,screen.x,Screen.width);
@@ -151,7 +177,11 @@ namespace SurfRun.View
                 bool air = ride.Run.State.mode == "air";
                 bool held = jumping.HasValue || (keys != null && keys.spaceKey.isPressed);
                 bool low = stalling.HasValue || (keys != null && keys.downArrowKey.isPressed);
-                controls.Buttons(held,low,air && held ? 1 : 0,0,air && low);
+                if (!air) flipping = null;
+                int rotation = flipping.HasValue ? flipDirection : 0;
+                if (keys != null && keys.qKey.isPressed) rotation = -1;
+                if (keys != null && keys.eKey.isPressed) rotation = 1;
+                controls.Buttons(held,low,air && held ? 1 : 0,air ? rotation : 0,air && low);
                 ride.Clock.Update(Time.unscaledDeltaTime);
                 visuals.Draw(ride,feedback);
             }
@@ -171,7 +201,7 @@ namespace SurfRun.View
                 $"Score {Rules.Score(st,tuning):0}   •   Coins {st.coins:0}   •   {st.s:0} m",style);
             if (Menu)
             {
-                string title = ready ? "SUNSET COVE" : Ended ? (st.mode == "done" ? "Wave complete" : "Wipeout") : "Paused";
+                string title = ready ? route.Current.Name : Ended ? (st.mode == "done" ? route.Current.Name + " complete" : "Wipeout") : "Paused";
                 GUI.Box(new Rect(action.center.x-145*scale,action.y-76*scale,290*scale,72*scale),
                     title + (ready ? "\nDrag left or right to carve" : ""),style);
                 style.fontSize = Mathf.RoundToInt(12*scale);
@@ -180,14 +210,18 @@ namespace SurfRun.View
                     GUI.Box(vibration,sound.Haptics ? "Vibrate on" : "Vibrate off",style);
                 GUI.Box(motion,visuals.ReducedMotion ? "Low motion" : "Full motion",style);
                 style.fontSize = Mathf.RoundToInt(15*scale);
-                GUI.Box(action,ready ? "Play" : Ended ? "Ride again" : "Resume",style);
+                if (st.mode == "done") style.fontSize = Mathf.RoundToInt(12*scale);
+                GUI.Box(action,ready ? "Play" : st.mode == "done" ?
+                    (route.Bonus ? "Restart campaign" : "Next: " + route.Next.Name) : Ended ? "Ride again" : "Resume",style);
             }
             else
             {
                 GUI.Box(pause,"Pause",style);
                 GUI.Box(jump,st.mode == "air" ? "Spin" : "Jump",style);
                 GUI.Box(stall,st.mode == "air" ? "Grab" : "Stall",style);
-                if (st.leapItem >= 0) GUI.Box(new Rect(action.x,pause.yMax+6,action.width,pause.height),"Shark! Duck",style);
+                if (st.mode == "air") GUI.Box(flip,"Front | Back",style);
+                if (st.inTube && !st.tubeOpen) GUI.Box(new Rect(action.x,pause.yMax+6,action.width,pause.height),"Carve a full loop",style);
+                else if (st.leapItem >= 0) GUI.Box(new Rect(action.x,pause.yMax+6,action.width,pause.height),"Shark! Duck",style);
                 else if (feedback.Caption.Length > 0)
                 {
                     style.fontSize = Mathf.RoundToInt(12*scale);

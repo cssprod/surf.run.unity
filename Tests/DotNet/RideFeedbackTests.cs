@@ -68,6 +68,14 @@ namespace SurfRun.Tests
         }
 
         [Fact]
+        public void LoopCompletionConfirmsOpenBarrel()
+        {
+            var fx = new RideFeedback();
+            fx.Step(new SimState { tick = 90, ev = EV.LOOP | EV.TUBE_OPEN, tubeOpen = true });
+            Assert.Equal("Barrel open!",fx.Caption);
+        }
+
+        [Fact]
         public void EveryClipHasHeadroomAndSilentEndpoints()
         {
             foreach (RideCue cue in Enum.GetValues(typeof(RideCue)))

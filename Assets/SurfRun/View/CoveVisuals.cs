@@ -6,7 +6,7 @@ namespace SurfRun.View
 {
     internal sealed class CoveVisuals
     {
-        readonly Transform root, rider, body, board;
+        readonly Transform root, rider, body, board, horizon;
         readonly Camera camera;
         readonly Transform[] legs = new Transform[4], arms = new Transform[4];
         readonly CoveWake wake;
@@ -19,11 +19,16 @@ namespace SurfRun.View
         readonly Dictionary<string, int> styles = new Dictionary<string, int>
         {
             ["dollar"] = 0, ["rock"] = 1, ["pearl"] = 2, ["jetski"] = 3,
-            ["kelp"] = 4, ["magnet"] = 5, ["wax"] = 6, ["ramp"] = 7
+            ["kelp"] = 4, ["magnet"] = 5, ["wax"] = 6, ["ramp"] = 7,
+            ["coral"] = 8, ["foil"] = 9, ["jelly"] = 10, ["nitro"] = 11,
+            ["surfer"] = 12, ["gust"] = 13, ["bolt"] = 14, ["ice"] = 15,
+            ["berg"] = 16, ["vent"] = 17
         };
-        readonly string[] art = { "coin", "rock", "gem", "fin", "crate", "magnet", "#54E8FF", "#FFB331" };
-        readonly float[] widths = { .8f, 1.75f, .8f, 1.3f, 1.3f, .82f, .85f, 3.6f };
-        readonly float[] heights = { .82f, 1.82f, .75f, 1.57f, 1.38f, .85f, .45f, 1.4f };
+        readonly string[] art = { "coin", "rock", "gem", "fin", "crate", "magnet", "#54E8FF", "#FFB331",
+            "buoy", "#46FFBD", "#FF54AD", "rocket", "#EC5238", "#FFCB69",
+            "#FFE847", "#BCEFFF", "#83DEF9", "#FF6D17" };
+        readonly float[] widths = { .8f, 1.75f, .8f, 1.3f, 1.3f, .82f, .85f, 3.6f, 1.6f, .95f, 2, 1, 1.6f, 2, 1, 2, 2, 3.6f };
+        readonly float[] heights = { .82f, 1.82f, .75f, 1.57f, 1.38f, .85f, .45f, 1.4f, 2.2f, 1, 2, 1.1f, 2, 1, 2, 1.7f, 1, 1.4f };
 
         Material Paint(string key)
         {
@@ -59,7 +64,7 @@ namespace SurfRun.View
             camera.farClipPlane = 350;
             camera.nearClipPlane = .1f;
             water = new CoveWater(root, Paint("#FFFFFF"));
-            Part(root, PrimitiveType.Quad, "cove-horizon", new Vector3(0, 40, 155), new Vector3(207,130,1));
+            horizon = Part(root, PrimitiveType.Quad, "cove-horizon", new Vector3(0, 40, 155), new Vector3(207,130,1));
             rider = new GameObject("Longboard").transform;
             rider.SetParent(root, false);
             board = Part(rider, PrimitiveType.Quad, "board", Vector3.zero, new Vector3(.91f,3,1));
@@ -75,6 +80,18 @@ namespace SurfRun.View
             Part(body, PrimitiveType.Sphere,"#FF653D",new Vector3(0,1,0),new Vector3(.54f,.82f,.44f));
             Part(body, PrimitiveType.Sphere,skin,new Vector3(0,1.57f,0),Vector3.one*.43f);
             Part(body, PrimitiveType.Sphere,"#362344",new Vector3(0,1.69f,-.035f),new Vector3(.51f,.34f,.49f));
+        }
+
+        public void SetBreak(CampaignRoute.Break stage, int index)
+        {
+            ColorUtility.TryParseHtmlString(stage.Sky,out var sky);
+            ColorUtility.TryParseHtmlString(stage.Water,out var sea);
+            camera.backgroundColor = sky;
+            horizon.gameObject.SetActive(index == 0);
+            var channel = Paint("#FFFFFF");
+            channel.SetColor("_Sea",sea);
+            channel.SetColor("_Sky",sky);
+            channel.SetFloat("_Biome",index);
         }
 
         public void Reset()
@@ -150,14 +167,15 @@ namespace SurfRun.View
                 var item = ride.ItemAt(i);
                 if (item.s > s + 115) break;
                 if (item.sub || !styles.TryGetValue(item.t,out int style)) continue;
-                bool ramp = item.t == "ramp";
+                bool ramp = item.t == "ramp" || item.t == "vent";
                 if (used == slots.Count)
                     slots.Add(Part(root,PrimitiveType.Quad,art[style],Vector3.zero,Vector3.one));
                 var slot = slots[used++];
                 slot.gameObject.SetActive(true);
                 slot.GetComponent<Renderer>().sharedMaterial = Paint(art[style]);
                 var point = ride.Surface(item.s,ride.ItemAcross(i));
-                float lift = item.air ? (float)item.h : heights[style]*.5f + (style == 0 || style == 2 ? .45f : 0);
+                float lift = item.t == "jelly" ? 2.2f : item.air ? (float)item.h : heights[style]*.5f + (style == 0 || style == 2 ? .45f : 0);
+                if (style >= 9 && style != 11) Paint(art[style]).SetFloat("_Symbol",style);
                 slot.localPosition = new Vector3((float)(point.X+lift*point.NormalX),
                     (float)(point.Y+lift*point.NormalY),(float)(item.s-s) - (ramp ? 1.5f : 0));
                 slot.localRotation = Quaternion.AngleAxis((float)point.Tilt*Mathf.Rad2Deg,Vector3.forward)

@@ -46,7 +46,12 @@ namespace SurfRun.Game
             if (Pulse) nextPulse = state.tick + 45;
 
             if (state.tick >= until) Caption = "";
-            if (Cue == RideCue.CloseCall || Cue == RideCue.Clean || (Cue == RideCue.Landing && state.lastTrick > 0))
+            if ((events & EV.LOOP) != 0)
+            {
+                Caption = state.tubeOpen ? "Barrel open!" : "Full loop!";
+                until = state.tick + 60;
+            }
+            else if (Cue == RideCue.CloseCall || Cue == RideCue.Clean || (Cue == RideCue.Landing && state.lastTrick > 0))
             {
                 Caption = Cue == RideCue.CloseCall ? "Close call" :
                     state.lastLabel + "  +" + Math.Floor(state.lastTrick);

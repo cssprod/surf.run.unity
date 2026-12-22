@@ -34,3 +34,10 @@ Read this first. Work in cssprod/surf.run.unity on claude/phase5-sim-port. Keep 
 - Synthesized a surf loop and eight cues at startup. Menu switches control sound, reduced motion and Android vibration. Vibration defaults off, limited to clean landings and wipeouts with a 45-tick cooldown. Switches last for this scene only. The reduced-motion option suppresses new spray, dynamic FOV, impact dip and lateral camera lead.
 - Debug and Release passed 197/197. All 18 non-probe, non-Endless recordings exercised feedback over 69,492 ticks per schedule at 30/60/120 and irregular frame schedules. Audio sample headroom and endpoints passed. Roslyn syntax check passed on five View scripts. No Editor, Web or Android playback or performance validation.
 - Next verify Editor compilation and the actual ride, especially board and foot alignment, spray visibility, camera on the wall, clean landings and caption priority. Check pause, mute and retry for duplicate audio, Android vibration opt-in, Web audio unlock, and device frame pacing. Keep the existing listing and all build profiles unchanged.
+
+## Phase 3 • campaign preview
+
+- Use the SunsetCove scene. Finish to advance in reference order, retry on wipe, complete Arctic Fjord to open Lava Tubes. Finishing the bonus returns to the first break. Session-only progression, no persistent unlocks or shop changes.
+- Pinned format 2 courses, par, sky and water values. Added the original buoy and rocket textures and provisional geometric markers for other new props. Cove horizon only in Cove. Verify the coloured markers, wave tints and closed tube camera before visual sign-off. Airborne front/back buttons or Q/E choose flip direction. Full-loop completion has a caption.
+- Twelve recorded routes (clean and tricks for each break) finished at expected scores. No EV.STUMBLE, EV.SHIELD or EV.WIPE within 30 ticks after EV.PICKUP on these routes. This samples successful paths only. Next test delayed steering and alternate reward paths before changing layouts. Editor and device gates remain open.
+- 199/199 .NET tests passed in Debug and Release. Five View scripts passed Roslyn syntax checks.
