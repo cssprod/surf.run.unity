@@ -8,6 +8,10 @@ namespace SurfRun.Game
     {
         private readonly Course course;
         private readonly Tuning tuning;
+        public int ItemCount => course.items.Length;
+        public CItem ItemAt(int index) => course.items[index];
+        public double HalfWidth => Rules.halfWidth(tuning);
+        public double ItemAcross(int index) => Run.State.leapItem == index ? Run.State.leapX1 : Rules.itemX(course.items[index], Run.State.tick, tuning);
         public CarveControls Controls { get; } = new CarveControls();
         public RideClock Clock { get; private set; }
         public Run Run { get; private set; }

@@ -1,0 +1,4 @@
+{
+  "name": "SurfRun.View",
+  "references": ["SurfRun.Game", "SurfRun.Sim", "Unity.InputSystem"]
+}
