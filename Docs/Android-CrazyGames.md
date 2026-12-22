@@ -19,10 +19,11 @@ Work on the first unblocked item. For each change record the starting SHA, accep
 - [ ] Evaluate the latest production [Unity LTS](https://unity.com/releases/unity-6), currently 6.7 LTS, with Android and Web modules. Compare packages, native plug-ins, APK and browser smoke tests, replay results, graphics and memory. Pin the exact passing patch in a separate change. Avoid a blind upgrade.
 - [ ] Before porting saves, identify the existing CrazyGames game ID, launch stage, live build, storage origin, SDK and rollback procedure. Capture anonymized returning-player fixtures. The pinned reference is not proof of deployed state.
 
-### 1 • Reproduce the game rules
+### 1 • Reproduce the game rules — .NET passed, Unity and player checks open
 
-- [ ] Port state, tuning, v4 input codec and deterministic hashing into the engine-independent C# assembly. Reject invalid flags, unknown versions, bad counts and truncated input. Test round trips and held/released actions.
-- [ ] Port lateral motion and wave sampling, course compilation and seeded Endless generation, hazards and pickups, air control, tricks, loadouts, scoring, revive and final summary in that order. Use double precision at 60 simulation ticks per second. Rendering interpolates poses. Keep input samples and replay ticks independent of render rate.
+- [x] Port state, tuning, v4 input codec and deterministic hashing into the engine-independent C# assembly. Reject invalid flags, unknown versions, bad counts and truncated input. Test round trips and held/released actions.
+- [x] Port lateral motion and wave sampling, course compilation and seeded Endless generation, hazards and pickups, air control, tricks, loadouts, scoring, revive and final summary in that order. Use double precision at 60 simulation ticks per second. Rendering interpolates poses. Keep input samples and replay ticks independent of render rate.
+- [x] Verify 36/36 reference runs in .NET Debug and Release, including 339 checkpoints and all final results. See [handoff](../handoff.md).
 - [ ] Replace obsolete runtime data and tests together once the new loader is proven. Exclude probes and replay fixtures from player downloads. Check course hash before playing, every checkpoint field every 300 ticks, then exact distance, ticks, score, coins, gems, mode and cause. Print the first differing tick and field. No tolerance or rewriting goldens to mask differences.
 - [ ] First diagnostic is Sunset Cove clean at 4,999 ticks, 6,235 points, 170 coins and five gems. Require all 36 in .NET, Unity EditMode, ARM64 IL2CPP and the Web player. Keep verified baseline rules separately runnable after tuning changes.
 
