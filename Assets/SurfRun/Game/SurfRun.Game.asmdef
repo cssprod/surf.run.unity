@@ -1,0 +1,6 @@
+{
+    "name": "SurfRun.Game",
+    "rootNamespace": "SurfRun.Game",
+    "references": ["SurfRun.Sim", "SurfRun.Data"],
+    "noEngineReferences": true
+}

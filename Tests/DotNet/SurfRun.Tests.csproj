@@ -20,6 +20,7 @@
   <ItemGroup>
     <Compile Include="../../Assets/SurfRun/Sim/**/*.cs" />
     <Compile Include="../../Assets/SurfRun/Data/**/*.cs" />
+    <Compile Include="../../Assets/SurfRun/Game/**/*.cs" />
     <Compile Include="*.cs" />
   </ItemGroup>
 
