@@ -20,7 +20,7 @@ namespace SurfRun.Tests
         [InlineData(0)]
         public void CampaignAtDifferentFrameRates(int fps)
         {
-            int ticks = 0;
+            int ticks = 0, cleanLandings = 0, pickups = 0, wipes = 0;
             foreach (var row in JArray.Parse(Read("replays/index")))
             {
                 string file = (string)row["file"];
@@ -35,10 +35,21 @@ namespace SurfRun.Tests
                     for (int i = 0; i < span.Count; i++) samples.Add(span.Value);
                 var ride = new Run(course, t);
                 var clock = new RideClock(ride, i => samples[i]);
+                var feedback = new RideFeedback();
+                clock.Stepped += feedback.Step;
                 int calls = 0;
                 clock.Stepped += s =>
                 {
                     Assert.Equal(++calls, s.tick);
+                    if (feedback.Cue == RideCue.Clean)
+                    {
+                        cleanLandings++;
+                        Assert.Contains("Clean ", feedback.Caption);
+                    }
+                    if (feedback.Cue == RideCue.Pickup) pickups++;
+                    if (feedback.Cue == RideCue.Wipe) wipes++;
+                    if (s.mode == "air") Assert.Equal(0,feedback.Spray);
+                    Assert.InRange(feedback.Bank,-1,1);
                     if (s.tick % 300 != 0) return;
                     var cp = doc["checkpoints"][s.tick / 300 - 1];
                     Assert.Equal((double)cp["x"], s.x);
@@ -54,6 +65,7 @@ namespace SurfRun.Tests
                 ticks += calls;
             }
             Assert.Equal(69492, ticks);
+            Assert.True(cleanLandings > 0 && pickups > 0 && wipes > 0);
         }
 
         [Fact]

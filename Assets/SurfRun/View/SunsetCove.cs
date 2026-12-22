@@ -13,6 +13,9 @@ namespace SurfRun.View
         CampaignRide ride;
         CoveVisuals visuals;
         Tuning tuning;
+        RideFeedback feedback;
+        CoveAudio sound;
+        Rect mute, vibration, motion;
         bool ready = true;
         int? jumping, stalling;
         Rect jump, stall, action, pause;
@@ -23,15 +26,30 @@ namespace SurfRun.View
 
         void OnEnable() => EnhancedTouchSupport.Enable();
         void OnDisable() => EnhancedTouchSupport.Disable();
-        void OnDestroy() => visuals?.Dispose();
+        void OnDestroy()
+        {
+            if (ride != null) ride.Clock.Stepped -= OnStep;
+            sound?.Dispose();
+            visuals?.Dispose();
+        }
+
+        void OnStep(SimState state)
+        {
+            feedback.Step(state);
+            visuals.Step(ride,feedback);
+            sound.Step(feedback,state.tick,Ended);
+        }
 
         void Start()
         {
             tuning = Loadout.Stock(new Tuning(), new Board { id = "longboard", turn = .9, land = 1.3, pop = 1 });
             ride = new CampaignRide(Resources.Load<TextAsset>("Cove/sunset-cove").text, tuning, 7700);
             visuals = new CoveVisuals(transform);
+            sound = new CoveAudio(gameObject);
+            feedback = new RideFeedback();
+            ride.Clock.Stepped += OnStep;
             Layout();
-            visuals.Draw(ride);
+            visuals.Draw(ride,feedback);
         }
 
         void Layout()
@@ -43,12 +61,16 @@ namespace SurfRun.View
             stall = new Rect(safe.xMin+10*scale,jump.y,jump.width,jump.height);
             pause = new Rect(safe.xMax-66*scale,top+4*scale,62*scale,44*scale);
             action = new Rect(safe.center.x-94*scale, Screen.height-safe.center.y+12*scale,188*scale,52*scale);
+            mute = new Rect(action.center.x-153*scale,action.yMax+7*scale,100*scale,46*scale);
+            vibration = new Rect(action.center.x-50*scale,mute.y,mute.width,mute.height);
+            motion = new Rect(action.center.x+53*scale,mute.y,mute.width,mute.height);
         }
 
         void Pause()
         {
             if (ride == null || Menu) return;
             ride.Pause(true);
+            sound.Stop();
             jumping = stalling = null;
         }
 
@@ -57,7 +79,15 @@ namespace SurfRun.View
 
         void Play()
         {
-            if (Ended) ride.Restart();
+            if (Ended)
+            {
+                ride.Clock.Stepped -= OnStep;
+                ride.Restart();
+                ride.Clock.Stepped += OnStep;
+                feedback = new RideFeedback();
+                visuals.Reset();
+                sound.Stop();
+            }
             ready = false;
             jumping = stalling = null;
             ride.Pause(false);
@@ -76,7 +106,12 @@ namespace SurfRun.View
             }
             if (Menu)
             {
-                if (down && action.Contains(gui)) Play();
+                if (!down) return;
+                if (action.Contains(gui)) Play();
+                else if (mute.Contains(gui)) sound.Toggle();
+                else if (motion.Contains(gui)) visuals.ReducedMotion = !visuals.ReducedMotion;
+                else if (vibration.Contains(gui) && Application.platform == RuntimePlatform.Android)
+                    sound.Haptics = !sound.Haptics;
                 return;
             }
             if (down)
@@ -118,7 +153,7 @@ namespace SurfRun.View
                 bool low = stalling.HasValue || (keys != null && keys.downArrowKey.isPressed);
                 controls.Buttons(held,low,air && held ? 1 : 0,0,air && low);
                 ride.Clock.Update(Time.unscaledDeltaTime);
-                visuals.Draw(ride);
+                visuals.Draw(ride,feedback);
             }
         }
 
@@ -139,6 +174,12 @@ namespace SurfRun.View
                 string title = ready ? "SUNSET COVE" : Ended ? (st.mode == "done" ? "Wave complete" : "Wipeout") : "Paused";
                 GUI.Box(new Rect(action.center.x-145*scale,action.y-76*scale,290*scale,72*scale),
                     title + (ready ? "\nDrag left or right to carve" : ""),style);
+                style.fontSize = Mathf.RoundToInt(12*scale);
+                GUI.Box(mute,sound.Enabled ? "Sound on" : "Sound off",style);
+                if (Application.platform == RuntimePlatform.Android)
+                    GUI.Box(vibration,sound.Haptics ? "Vibrate on" : "Vibrate off",style);
+                GUI.Box(motion,visuals.ReducedMotion ? "Low motion" : "Full motion",style);
+                style.fontSize = Mathf.RoundToInt(15*scale);
                 GUI.Box(action,ready ? "Play" : Ended ? "Ride again" : "Resume",style);
             }
             else
@@ -147,6 +188,14 @@ namespace SurfRun.View
                 GUI.Box(jump,st.mode == "air" ? "Spin" : "Jump",style);
                 GUI.Box(stall,st.mode == "air" ? "Grab" : "Stall",style);
                 if (st.leapItem >= 0) GUI.Box(new Rect(action.x,pause.yMax+6,action.width,pause.height),"Shark! Duck",style);
+                else if (feedback.Caption.Length > 0)
+                {
+                    style.fontSize = Mathf.RoundToInt(12*scale);
+                    bool wrap = style.wordWrap;
+                    style.wordWrap = true;
+                    GUI.Box(new Rect(action.center.x-146*scale,pause.yMax+4,292*scale,40*scale),feedback.Caption,style);
+                    style.wordWrap = wrap;
+                }
             }
             style.fontSize = size;
             style.alignment = alignment;

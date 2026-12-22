@@ -8,6 +8,10 @@ namespace SurfRun.View
     {
         readonly Transform root, rider, body, board;
         readonly Camera camera;
+        readonly Transform[] legs = new Transform[4], arms = new Transform[4];
+        readonly CoveWake wake;
+        bool cameraReady;
+        public bool ReducedMotion { get; set; }
         readonly CoveWater water;
         readonly Shader shader = Resources.Load<Shader>("Cove/Surf");
         readonly Dictionary<string, Material> paints = new Dictionary<string, Material>();
@@ -48,6 +52,8 @@ namespace SurfRun.View
             this.root = root;
             camera = new GameObject("Follow").AddComponent<Camera>();
             camera.transform.SetParent(root, false);
+            camera.gameObject.AddComponent<AudioListener>();
+            wake = new CoveWake(root, Paint("#E0FCFF"));
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color32(246, 162, 107, 255);
             camera.farClipPlane = 350;
@@ -61,42 +67,82 @@ namespace SurfRun.View
             body = new GameObject("Surfer").transform;
             body.SetParent(rider, false);
             const string skin = "#C77545", suit = "#172B59";
-            void Limb(Vector3 a, Vector3 b, float radius, string color)
+            for (int i=0; i<4; i++)
             {
-                var limb = Part(body, PrimitiveType.Capsule, color, (a+b)*.5f,
-                    new Vector3(radius,(b-a).magnitude*.5f+radius*.3f,radius));
-                limb.localRotation = Quaternion.FromToRotation(Vector3.up,b-a);
-            }
-            foreach (int side in new[] {-1,1})
-            {
-                var knee = new Vector3(.23f,.39f,side*.34f);
-                Limb(new Vector3(0,.08f,side*.47f),knee,.17f,skin);
-                Limb(knee,new Vector3(0,.75f,side*.12f),.24f,suit);
-                var elbow = new Vector3(side*.54f,1.17f,side*.16f);
-                Limb(new Vector3(side*.16f,1.25f,0),elbow,.16f,suit);
-                Limb(elbow,new Vector3(side*.82f,1.02f,.23f),.13f,skin);
+                legs[i] = Part(rider,PrimitiveType.Capsule,i%2 == 0 ? skin : suit,Vector3.zero,Vector3.one);
+                arms[i] = Part(body,PrimitiveType.Capsule,i%2 == 0 ? suit : skin,Vector3.zero,Vector3.one);
             }
             Part(body, PrimitiveType.Sphere,"#FF653D",new Vector3(0,1,0),new Vector3(.54f,.82f,.44f));
             Part(body, PrimitiveType.Sphere,skin,new Vector3(0,1.57f,0),Vector3.one*.43f);
             Part(body, PrimitiveType.Sphere,"#362344",new Vector3(0,1.69f,-.035f),new Vector3(.51f,.34f,.49f));
         }
 
-        public void Draw(CampaignRide ride)
+        public void Reset()
+        {
+            wake.Clear();
+            cameraReady = false;
+        }
+
+        public void Step(CampaignRide ride, RideFeedback feedback)
+        {
+            if (!ReducedMotion) wake.Emit(ride,feedback);
+        }
+
+        static void Limb(Transform limb, Vector3 a, Vector3 b, float radius)
+        {
+            limb.localPosition = (a+b)*.5f;
+            limb.localScale = new Vector3(radius,(b-a).magnitude*.5f+radius*.3f,radius);
+            limb.localRotation = Quaternion.FromToRotation(Vector3.up,b-a);
+        }
+
+        void Pose(float bank, float tuck, bool grab, bool wiped)
+        {
+            body.localPosition = new Vector3(.12f*bank,-.31f*tuck,0);
+            body.localRotation = Quaternion.Euler(8+18*tuck,0,wiped ? 75 : -bank*19);
+            for (int i=0; i<2; i++)
+            {
+                int side = 2*i-1;
+                var foot = new Vector3(0,.08f,side*.47f);
+                var hip = body.localPosition + body.localRotation * new Vector3(0,.75f,side*.12f);
+                var knee = (foot+hip)*.5f + new Vector3(.17f+.13f*tuck,.04f,side*.055f);
+                Limb(legs[i*2],foot,knee,.17f);
+                Limb(legs[i*2+1],knee,hip,.24f);
+                var shoulder = new Vector3(side*.16f,1.25f,0);
+                var elbow = new Vector3(side*(.54f-.12f*tuck),1.17f-.14f*tuck,side*.16f);
+                var hand = new Vector3(side*.82f,1.02f+.22f*bank*side,.23f);
+                if (grab && i == 0)
+                {
+                    hand = Quaternion.Inverse(body.localRotation)*(new Vector3(-.38f,.04f,0)-body.localPosition);
+                    elbow = (shoulder+hand)*.5f + new Vector3(-.1f,0,-.08f);
+                }
+                Limb(arms[2*i],shoulder,elbow,.16f);
+                Limb(arms[2*i+1],elbow,hand,.13f);
+            }
+        }
+
+        public void Draw(CampaignRide ride, RideFeedback feedback)
         {
             ride.Position(out double s, out double x, out double h);
             var state = ride.Run.State;
             var p = ride.Surface(s,x);
             water.Draw(ride,s);
             rider.localPosition = new Vector3((float)p.X,(float)(p.Y+h)+.09f,0);
-            float lean = Mathf.Clamp((float)state.vx * -1.8f,-30,30);
+            float bank = (float)feedback.Bank;
             rider.localRotation = Quaternion.AngleAxis((float)p.Tilt*Mathf.Rad2Deg,Vector3.forward)
-                * Quaternion.Euler((float)state.flip, (float)state.spin - lean*.45f,0);
-            body.localRotation = Quaternion.Euler(state.crouch ? 29 : 9,0,state.mode == "wiped" ? 75 : lean);
-            body.localScale = new Vector3(1,state.crouch || state.grabTicks > 0 ? .67f : 1,1);
-            float follow = (float)p.X;
-            camera.fieldOfView = camera.aspect < .8f ? 76 : 58;
-            camera.transform.localPosition = new Vector3(follow*.77f,5.3f+(float)(p.Y*.68+h*.5),-9);
-            camera.transform.LookAt(root.TransformPoint(new Vector3(follow*.77f,1.1f+(float)(p.Y*.35+h*.4),8)));
+                * Quaternion.Euler((float)state.flip,(float)state.spin+bank*12,-bank*5);
+            Pose(bank,(float)feedback.Tuck,state.mode == "air" && state.grabTicks > 0,state.mode == "wiped");
+            wake.Draw(state.tick,s);
+            float follow = (float)p.X*.77f;
+            float motion = ReducedMotion ? 0 : 1;
+            float ease = cameraReady ? 1-Mathf.Exp(-12*Mathf.Min(.1f,Time.unscaledDeltaTime)) : 1;
+            float fov = (camera.aspect < .8f ? 76 : 58) + motion*(float)feedback.Speed*5;
+            camera.fieldOfView = Mathf.Lerp(camera.fieldOfView,fov,ease);
+            var target = new Vector3(follow,5.3f+(float)(p.Y*.68+h*.5)-motion*(float)feedback.Impact*.18f,-9);
+            camera.transform.localPosition = Vector3.Lerp(camera.transform.localPosition,target,ease);
+            Vector3 ahead = new Vector3(follow+motion*bank*.8f,1.1f+(float)(p.Y*.35+h*.4),8);
+            var look = Quaternion.LookRotation(ahead-camera.transform.localPosition);
+            camera.transform.localRotation = Quaternion.Slerp(camera.transform.localRotation,look,ease);
+            cameraReady = true;
 
             int used = 0;
             for (int i = state.nextItem; i < ride.ItemCount; i++)
@@ -124,6 +170,7 @@ namespace SurfRun.View
         public void Dispose()
         {
             water.Dispose();
+            wake.Dispose();
             foreach (var mat in paints.Values) Object.Destroy(mat);
         }
     }
